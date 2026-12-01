@@ -38,6 +38,7 @@ src/lib/
   ConnectionProvider.tsx isOnline (navigator.onLine); no write queue
   models.ts             TS types: Category, ChecklistTemplate, Establishment, InspectionLog, Profile, UploadBatch, ReviewQueueItem, Inspector
   ratingScale.ts        bands, PASSING_SCORE=70, isHighRisk, complianceLabel, UNSCORED_* labels (mirrors mobile core/rating_scale.dart)
+  followUp.ts           followUpOf(latestLog, today) → overdue | dueSoon | reinspection | notInspected | null; DUE_SOON_DAYS=7 (NonCompliance page)
   inspectionDates.ts    isoDatePart, formatShortDate, byNewestFirst, latestLogByEstablishment, relativeInspectionAge (zone-less = as written)
   barangayGeo.ts        BARANGAY_BOUNDARIES (105 PSGC polygons from data/batangas_barangays.geojson.json), BARANGAY_NAMES,
                         normalizeBarangay, BARANGAY_ALIASES (~30), POBLACION_PATTERN (Brgy/Poblacion N → "barangay N"), canonicalBarangay, barangayOfEstablishment
@@ -66,8 +67,8 @@ ARCHITECTURE.md         older architecture notes, partly stale (lists Signup.tsx
 | `/login`, `/verify-email`, `/reset-password` | Login, VerifyEmail, ResetPassword | none (`/reset-password` needs `?token_hash=&type=recovery|invite`) |
 | `/account` | AccountStatus | self-redirects to /login without session |
 | `/` | RoleRedirect | admin → /admin/dashboard; department_head → /head/dashboard; pending/owner/officer → /account; needsMfa → /login; unverified → /verify-email |
-| `/admin/{dashboard,establishments,inspections,gis-map,inspectors,masterlist,access,audit,settings}` | pages in Layout | `AuthGuard allowedRoles=['admin']` |
-| `/head/{dashboard,establishments,inspections,gis-map,inspectors,masterlist,settings}` | same pages | `AuthGuard allowedRoles=['department_head']` |
+| `/admin/{dashboard,establishments,non-compliance,inspections,gis-map,inspectors,masterlist,access,audit,settings}` | pages in Layout | `AuthGuard allowedRoles=['admin']` |
+| `/head/{dashboard,establishments,non-compliance,inspections,gis-map,inspectors,masterlist,settings}` | same pages | `AuthGuard allowedRoles=['department_head']` |
 
 No `/signup` (removed on purpose: web has no self-registration), no 404 route, no Google sign-in, no forgot-password link on web
 (reset is requested from the mobile app and completed on web `/reset-password`).
@@ -97,6 +98,14 @@ High-Risk Barangays (barangay mean < 70). Bar chart: 6 lowest-average barangays;
 **Establishments** — sorted by name, 50/page; search name/owner/business_permit_no/sanitary_permit_no; canonical barangay filter.
 Columns: Establishment, Owner, Permit No. (`business_permit_no || sanitary_permit_no`), Inspection Date + Compliance from latest log
 (`complianceLabel`: lowest band shows "Fail"). Row click → EstablishmentHistoryModal. Add/Edit admin only. Does **not** hide delisted.
+
+**NonCompliance** (`/non-compliance`, both roles, read-only, added 2026-12-01) — follow-up worklist of active (non-delisted) establishments.
+Status from the newest log only (`lib/followUp.ts` `followUpOf(log, today)`, tested): latest log has `so_issued_at` or score < 70 →
+`overdue` (deadline past) / `dueSoon` (≤ 7 days) / `reinspection` (later or no deadline); else no log dated in the current calendar year →
+`notInspected`; else not listed. An order is cleared only by a newer inspection without one. One-click view chips with counts
+(All / Not yet inspected / Needs reinspection = all three order statuses / Overdue / Due this week); `?view=` and `?barangay=` live in the URL;
+search name/owner/permit/SO no.; sorted most urgent first, 50/page; row click → EstablishmentHistoryModal. Export reuses
+`exportMasterlistToExcel` with the status sentence in REMARKS (`non-compliance-{view}-{date}.xlsx`) + `logEvent("EXPORT")`.
 
 **Inspections** — newest first, 20/page; search establishment/inspector, barangay, from/to dates (isoDatePart). Status "Completed" when
 `percentage_rating != null` else "Scheduled". Detail dialog → `fetchInspectionDetails(id)` → InspectionChecklistView **without `establishment`**

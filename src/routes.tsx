@@ -6,6 +6,7 @@ import { Inspections } from "@/pages/Inspections";
 import { GISMap } from "@/pages/GISMap";
 import { Inspectors } from "@/pages/Inspectors";
 import { Masterlist } from "@/pages/Masterlist";
+import { NonCompliance } from "@/pages/NonCompliance";
 import { Settings } from "@/pages/Settings";
 import { Access } from "@/pages/Access";
 import { Audit } from "@/pages/Audit";
@@ -100,6 +101,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "dashboard", Component: Dashboard },
               { path: "establishments", Component: Establishments },
+              { path: "non-compliance", Component: NonCompliance },
               { path: "inspections", Component: Inspections },
               { path: "gis-map", Component: GISMap },
               { path: "inspectors", Component: Inspectors },
@@ -131,6 +133,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "dashboard", Component: Dashboard },
               { path: "establishments", Component: Establishments },
+              { path: "non-compliance", Component: NonCompliance },
               { path: "inspections", Component: Inspections },
               { path: "gis-map", Component: GISMap },
               { path: "inspectors", Component: Inspectors },

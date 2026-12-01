@@ -79,6 +79,9 @@ UI column = where you see it: sidebar entry (admin at `/admin/*`, department hea
 | Anchor | Where | What | UI |
 |---|---|---|---|
 | `ESTABLISHMENT_LIST` | `pages/Establishments.tsx` 140–229 | table: name, owner, permit, last inspection, compliance, actions | sidebar **Establishments** |
+| `NON_COMPLIANCE_LIST` | `pages/NonCompliance.tsx` 1–375 | follow-up worklist: not inspected this year + open Sanitary Orders, urgent first, Export | sidebar **Non-Compliance** |
+| `NON_COMPLIANCE_FILTERS` | `pages/NonCompliance.tsx` 217–237 | one-click view chips with counts; `?view=` / `?barangay=` in the URL | chip row above the table |
+| `FOLLOW_UP_STATUS` | `lib/followUp.ts` 1–54 | status rule from the newest log: overdue / dueSoon / reinspection / notInspected | Status badge + chips |
 | `ESTABLISHMENT_HISTORY_MODAL` | `pages/Establishments.tsx` 157–178 (row click) · `components/EstablishmentHistoryModal.tsx` 50–419 (modal) | per-establishment logs, 3/page, checklist on the right | click any table row |
 | `ESTABLISHMENT_HISTORY_SUMMARY` | `components/EstablishmentHistoryModal.tsx` 128–163 | count, latest score, last inspected | strip at top of the modal |
 | `ESTABLISHMENT_FORM_SAVE` | `components/AddEstablishmentModal.tsx` 114–176 | validate, build address object, `saveEstablishment` | "Add Establishment" (header) / pencil "Edit Establishment" (row) → Save |

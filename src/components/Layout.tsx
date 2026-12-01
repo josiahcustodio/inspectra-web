@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Building2,
   ClipboardCheck,
+  AlertTriangle,
   Table2,
   Map,
   Users,
@@ -34,6 +35,7 @@ import {
 const baseNavItems: { path: string; label: string; icon: typeof LayoutDashboard; adminOnly?: boolean }[] = [
   { path: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { path: "establishments", label: "Establishments", icon: Building2 },
+  { path: "non-compliance", label: "Non-Compliance", icon: AlertTriangle },
   { path: "inspections", label: "Inspections", icon: ClipboardCheck },
   { path: "gis-map", label: "GIS Map", icon: Map },
   { path: "inspectors", label: "Inspectors", icon: Users },
