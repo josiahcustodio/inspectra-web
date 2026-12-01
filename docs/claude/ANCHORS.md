@@ -210,6 +210,9 @@ Verify email, MFA enrol/verify, Pending approval, Inspection form (`/inspection`
 | `OFFLINE_CACHE_INIT` | `data/services/offline_service.dart` 22–33 | register adapters, open 5 boxes | app start |
 | `CACHE_BOX_SELF_HEAL` | `data/services/offline_service.dart` 35–63 | corrupt box → delete and reopen | — |
 | `MASTER_DATA_SYNC` | `data/services/offline_service.dart` 168–417 | `syncData()`: categories, establishments, templates (paged) | splash; Profile → sync |
+| `LAST_INSPECTION_SYNC` | `data/services/offline_service.dart` 457–518 | step 4 of sync: newest log per establishment → `last_inspections` box (category + failed item ids); model at `data/models/last_inspection.dart` (`LAST_INSPECTION`) | splash (invisible) |
+| `CATEGORY_FROM_LAST_INSPECTION` | `ui/screens/inspection_form_screen.dart` 181–197 | form opens on the category the last inspection used, if still selectable | category picker prefilled + note under it |
+| `FAILED_LAST_TIME_BADGE` | `ui/widgets/checklist_item_card.dart` 107–142 | "Failed last inspection" badge on items that failed on the previous inspection | each such checklist item |
 | `DELISTED_FILTER` | `data/services/offline_service.dart` 241–264 | skip `status='delisted'` before caching | Establishments tab never shows them |
 | `ESTABLISHMENT_UPGRADE_BRIDGE` | `data/services/offline_service.dart` 294–324 | keep records an old build created offline (one-release bridge) | — |
 | `CATEGORY_PICKER_OPTIONS` | `data/services/offline_service.dart` 432–457 | `CategoryOption` rows, availability decided here | category dropdown |

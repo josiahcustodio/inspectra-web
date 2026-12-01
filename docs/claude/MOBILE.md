@@ -90,6 +90,10 @@ Boxes: `establishments`, `checklist_templates`, `categories` (master data, rebui
 `syncData()` (splash, staff roles only): categories → drain pins → establishments (skips rows with status set and not
 `'active'`; preserves stranded local-only rows) → templates. Each batch fully parsed before the box is replaced;
 an empty server snapshot never wipes the cache (`EMPTY_SNAPSHOT_GUARD`).
+`last_inspections` (`Box<String>`, added 2026-12-01): JSON by establishment id `{log_id, date, category_id, failed[]}` (`data/models/last_inspection.dart`).
+Written at submit (`OfflineService.rememberInspection`, same device, offline) and refilled as step 4 of `syncData()` (`_syncLastInspections`):
+light select `id,establishment_id,category_id,inspection_date` over all logs → newest per establishment → `results` fetched only for newest logs
+not stored yet, 100 ids per request, filtered `results @> [{"answer":"Fail"}]`. Entries are only replaced by a newer inspection, never deleted.
 Queue drain is **manual only** (Sync Now / Submit All / per-item Submit); nothing drains on startup or connectivity change.
 Conflict policy: last-write-wins upsert on `id`. Legacy ids containing `_` get a fresh uuid before upsert.
 Pin drain keeps the pin on 5xx/429/`PGRST30*`, drops it on other server errors.
@@ -99,6 +103,8 @@ Pin drain keeps the pin on 5xx/429/`PGRST30*`, drops it on other server errors.
 1. Choose establishment: Home "New Inspection" modal (Hive search by name/id, top 5), Establishments list, or map sheet "Start new inspection".
 2. Category picker (`DropdownMenu`, sorted sort_order → name → id). Disabled with reason when no templates on device or all weights 0
    (Livestock 17, Industrial 23, Waste Management 24). `CategorySuggester` proposes one from the business name (never preselected).
+   **Preselected** only from the establishment's last inspection (`last_inspections` box) when that category is still selectable; a note under
+   the picker says so, and items that failed then carry a "Failed last inspection" badge (`ChecklistItemCard.failedLastTime`).
    Templates resolve by `category_id` (name fallback only if no template has an id). Switching category after answering confirms and clears.
 3. Checklist grouped by `sub_category`; each item PASS / FAIL / N/A. N/A hidden when sub_category contains "water" or "waste".
    `fields` render extra inputs (text/number/date/yesno/choice/multi) → `results[].values` keyed by label.
