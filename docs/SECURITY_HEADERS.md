@@ -20,7 +20,7 @@ The live service was created **manually** in the Render dashboard, so
 service. The headers must be entered by hand:
 
 **Render dashboard → `inspectra-web` → Redirects/Headers → Headers**, one
-row per header, path `/*` for all four:
+row per header, path `/*` for all five:
 
 | Header | Value |
 |---|---|
@@ -28,6 +28,7 @@ row per header, path `/*` for all four:
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
+| `Strict-Transport-Security` | `max-age=31536000` (added 2026-12-02, see §4) |
 
 Headers take effect immediately on save (no redeploy needed for static
 sites, but a hard refresh / cache bypass may be needed to see them).
@@ -87,6 +88,12 @@ and `X-Content-Type-Options: nosniff` (served by Render/Cloudflare). The
 HSTS / X-Content-Type-Options findings in the report apply only to
 third-party hosts.
 
+**Correction, 2026-12-02:** that was true of `inspectra-web.onrender.com`,
+the host scanned in October. Render adds HSTS on its own `*.onrender.com`
+names only; the custom domain `www.inspectra-cho.com` (production since
+November) was served without it. `X-Content-Type-Options: nosniff` is present
+on both. See §4.
+
 ### False positives (our origin)
 
 **Timestamp Disclosure – Unix (Low, 2 instances on `/assets/index-*.js`).**
@@ -136,4 +143,29 @@ whole browser. Not actionable by us.
    findings on our origin clear; remaining items are the accepted risks
    documented above.
 3. Quick manual check without ZAP:
-   `curl -sI https://inspectra-web.onrender.com | grep -i -E "content-security|frame|referrer|permissions"`
+   `curl -sI https://www.inspectra-cho.com | grep -i -E "content-security|frame|referrer|permissions|strict-transport"`
+
+---
+
+## 4. Rescan of 2026-12-02 (production domain)
+
+ZAP 2.17 active scan of `https://www.inspectra-cho.com`, unauthenticated,
+108 rules passed (`2026-12-02-ZAP-Report-.html`, kept outside the repo).
+Whole report: **0 High · 2 Medium · 3 Low · 3 Informational**; it also lists
+three hosts that are not ours because the report was not limited to one site.
+
+On our origin: **1 Medium · 2 Low · 3 Informational.**
+
+| Finding | Risk | Disposition |
+|---|---|---|
+| CSP Header Not Set / Missing Anti-clickjacking Header | Medium (October) | **Cleared** by the headers in §1 |
+| CSP: style-src unsafe-inline | Medium | **Accepted.** It appears only because a CSP now exists. The UI libraries inject inline styles (table in §1); injected style cannot run code, and `script-src 'self'` stays strict. Removing it means hashing every injected style block |
+| Strict-Transport-Security Header Not Set | Low | **Fixed** by the fifth header in §1 (custom domains do not get Render's automatic HSTS) |
+| Timestamp Disclosure – Unix | Low | False positive, as in §2 (constants decoding to 2030) |
+| Modern Web Application, Re-examine Cache-control, Retrieved from Cache | Info | No action |
+
+Not ours: Cross-Domain Misconfiguration (Medium) on `fonts.googleapis.com`,
+`fonts.gstatic.com` and `edge-consumer-static.azureedge.net`, and
+X-Content-Type-Options on the last one, which is the Edge browser's own
+background request. To leave them out, generate the report with only
+`https://www.inspectra-cho.com` selected.

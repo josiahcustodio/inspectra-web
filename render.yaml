@@ -77,3 +77,9 @@ services:
       - path: /*
         name: Permissions-Policy
         value: camera=(), microphone=(), geolocation=()
+      # HTTPS only, remembered by the browser for a year. Render adds this by
+      # itself on *.onrender.com but NOT on the custom domain
+      # (www.inspectra-cho.com), which the 2026-12-02 ZAP rescan flagged.
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
