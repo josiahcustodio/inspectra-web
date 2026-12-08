@@ -9,6 +9,7 @@ import { ShieldCheck, ShieldQuestion } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { challengeAndVerifyTotp } from "@/lib/totp";
 import { logEvent } from "@/lib/auditEvents";
+import { lockSecondsLeft, nextLock, readLock, writeLock } from "@/lib/loginLock";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/useAuth";
 
@@ -48,6 +49,15 @@ export function Login() {
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
+  // `tick` only forces a re-render each second while locked; the time is read fresh.
+  const [, setTick] = useState(0);
+  const lockLeft = email ? lockSecondsLeft(readLock(email), Date.now()) : 0;
+  const locked = lockLeft > 0;
+  useEffect(() => {
+    if (!locked) return;
+    const t = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [locked]);
   const legalLink = (key: keyof typeof LEGAL, label: string, className: string) => (
     <button type="button" onClick={() => setLegal(key)} className={className}>{label}</button>
   );
@@ -67,6 +77,11 @@ export function Login() {
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
+    // [REF: WEB_LOGIN_LOCKOUT]
+    if (locked) {
+      toast.error(`Too many failed attempts. Try again in ${lockLeft} seconds.`);
+      return;
+    }
 
     setIsLoading(true);
     try {
@@ -75,6 +90,7 @@ export function Login() {
       await new Promise((r) => setTimeout(r, 1000));
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      writeLock(email, null);
       // If this account has a TOTP factor, useAuth flips needsMfa and this
       // page re-renders into the OTP pane; otherwise the guard redirects home.
       // The trail records the sign-in only once it is complete, so an
@@ -86,12 +102,20 @@ export function Login() {
       if (/email not confirmed/i.test(err.message ?? "")) {
         // Parked account: registered but never clicked the verification link.
         navigate("/verify-email", { replace: true, state: { email } });
+      } else if (err.code === "invalid_credentials") {
+        // Only a wrong password counts: network errors and rate limits must not lock anyone out.
+        // The third one locks this email for a minute and offers a reset instead.
+        const lock = nextLock(readLock(email), Date.now());
+        writeLock(email, lock);
+        setFailedAttempts(lock.fails);
+        if (lock.until > 0) {
+          toast.error("Too many failed attempts. Sign-in is locked for 1 minute.");
+          openForgot();
+        } else {
+          toast.error(err.message || "Failed to log in");
+        }
       } else {
         toast.error(err.message || "Failed to log in");
-        // Third wrong password in a row: offer a reset instead of a fourth guess.
-        const failures = failedAttempts + 1;
-        setFailedAttempts(failures);
-        if (failures >= 3) openForgot();
       }
     } finally {
       setIsLoading(false);
@@ -300,12 +324,12 @@ export function Login() {
               <Button 
                 type="submit" 
                 className="w-full h-12 text-base font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm transition-all"
-                disabled={isLoading || !agreed}
+                disabled={isLoading || !agreed || locked}
               >
                 {isLoading ? (
                   <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin mr-2" />
                 ) : null}
-                Sign In
+                {locked ? `Too many attempts — try again in ${lockLeft}s` : "Sign In"}
               </Button>
             </form>
 

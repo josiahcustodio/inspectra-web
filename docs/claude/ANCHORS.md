@@ -12,7 +12,7 @@ definition. Prefer adding a new anchor over renaming one. Update this file when 
 Audit 2026-11-08: web 82 anchors / 100 sites, 0 dangling. Mobile 109 anchors / 130 sites, 1 dangling mention fixed
 (`NEW_USER_IS_POWERLESS` → `PENDING_APPROVAL`). The old index in `ARCHITECTURE.md` was stale (listed `GIS_UNMAPPED`,
 `WEB_SIGNUP`, missed ~25 newer anchors) and now points here. `INSPECTOR_WRITE` sits on dead code; `PROVISION_OWNER` on an
-obsolete Edge Function. `WEB_FORGOT_PASSWORD` exists only in the uncommitted working tree of `Login.tsx`.
+obsolete Edge Function.
 
 ---
 
@@ -54,9 +54,10 @@ UI column = where you see it: sidebar entry (admin at `/admin/*`, department hea
 | `WEB_PROFILE_BOOTSTRAP` | `lib/useAuth.tsx` 84–174 | `loadProfile`: email verified, MFA state, role from `profiles` | after sign-in |
 | `NO_CLIENT_ROLE_FALLBACK` | `lib/useAuth.tsx` 113–140 | missing/unknown profile → `'pending'`, never a staff role | — |
 | `WEB_AUTH_STATE` | `lib/useAuth.tsx` 198–227 | `onAuthStateChange` listener, `setTimeout(0)` to dodge the auth lock | — |
-| `WEB_SIGNIN_EMAIL` | `pages/Login.tsx` 66–99 | email + password sign-in, unconfirmed email → `/verify-email` | Login → "Sign in" |
-| `WEB_FORGOT_PASSWORD` | `pages/Login.tsx` 106–127 | reset-link dialog (**uncommitted** working-tree change, also 3-strikes auto-open) | Login → "Forgot password?" → "Send reset link" |
-| `WEB_MFA_CHALLENGE` | `pages/Login.tsx` 129–158 | TOTP step after password | Login → "Two-factor verification" OTP boxes |
+| `WEB_SIGNIN_EMAIL` | `pages/Login.tsx` 76–123 | email + password sign-in, unconfirmed email → `/verify-email` | Login → "Sign in" |
+| `WEB_LOGIN_LOCKOUT` | `pages/Login.tsx` 80–84 + catch block, `lib/loginLock.ts` | 3 wrong passwords (`invalid_credentials` only) within 15 min lock that email for 60 s on this browser (localStorage); button counts down; client-side only | Login → "Sign in" after 3 failures |
+| `WEB_FORGOT_PASSWORD` | `pages/Login.tsx` 130–151 | reset-link dialog, also auto-opens when the lockout trips | Login → "Forgot password?" → "Send reset link" |
+| `WEB_MFA_CHALLENGE` | `pages/Login.tsx` 153–182 | TOTP step after password | Login → "Two-factor verification" OTP boxes |
 | `TOTP_CHALLENGE_VERIFY` | `lib/totp.ts` 3–23 | `challengeAndVerifyTotp(factorId, code)` → AAL2 | used by Login + Settings |
 | `MFA_TOTP_ENROLL` | `pages/Settings.tsx` 28–237 | `SecuritySettings`: enrol QR, verify 6 digits, remove factor | Settings → "Two-Factor Authentication" → Enable / Remove |
 | `EMAIL_VERIFICATION_CHECK` | `pages/VerifyEmail.tsx` 76–98 | re-read user, continue when confirmed | Verify-email page → check button |
