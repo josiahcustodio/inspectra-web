@@ -8,9 +8,10 @@ const log = (over: object) => ({
   percentage_rating: 95,
   so_issued_at: null,
   deadline: null,
+  results: [] as unknown[],
   ...over,
 });
-const order = (deadline: string | null) => log({ percentage_rating: 80, so_issued_at: "2026-11-20T01:00:00Z", deadline });
+const order = (deadline: string | null) => log({ percentage_rating: 60, so_issued_at: "2026-11-20T01:00:00Z", deadline });
 
 test("no log, or a newest log from an earlier year, is not yet inspected", () => {
   expect(followUpOf(undefined, TODAY)).toEqual({ status: "notInspected", daysLeft: null });
@@ -38,4 +39,10 @@ test("an open order outlives the year it was served in", () => {
 test("a failing score with no order still needs reinspection", () => {
   expect(followUpOf(log({ percentage_rating: 69 }), TODAY)).toEqual({ status: "reinspection", daysLeft: null });
   expect(followUpOf(log({ percentage_rating: 0 }), TODAY)?.status).toBe("reinspection");
+});
+
+test("only a 0-69 score is reinspected: a 70+ score with an order or failed items, or no score, is not", () => {
+  expect(followUpOf(log({ percentage_rating: 85, results: [{ answer: "Fail" }] }), TODAY)).toBeNull();
+  expect(followUpOf(log({ percentage_rating: 80, so_issued_at: "2026-11-20T01:00:00Z", deadline: "2026-11-28" }), TODAY)).toBeNull();
+  expect(followUpOf(log({ percentage_rating: null, so_issued_at: "2026-11-20T01:00:00Z" }), TODAY)).toBeNull();
 });

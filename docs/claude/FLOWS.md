@@ -32,7 +32,7 @@ Edge: if the inspector's email is also recorded as a point person somewhere, `pr
 5. **Owner** (mobile owner mode) sees the log read-only with the SO deadline card.
 
 Results JSON per item: `{checklist_item_id, item_name, sub_category, weight, answer:'Pass'|'Fail'|'NA', note, correction, values}`.
-Web `answerKind()` maps pass/compliant → pass, fail/non-compliant → fail, else n/a.
+Web `answerKind()` (`lib/answerKind.ts`) maps pass/compliant → pass, fail/non-compliant → fail, else n/a.
 
 ## 3. Sanitary Order (form CHO-ESD-FR-04)
 

@@ -21,7 +21,7 @@ src/components/
   AuthGuard.tsx         session/MFA/email/role gate; admin/head without TOTP → their settings page
   Layout.tsx            shell: sidebar (drawer < lg), role-prefixed nav, offline banner, account menu, sign out
   PageStrip.tsx         pagination control (uses lib/pagination pageNumbers)
-  InspectionChecklistView.tsx  read-only log detail: rating, demerits, SO (if so_issued_at), remarks, results by sub_category; answerKind()
+  InspectionChecklistView.tsx  read-only log detail: rating, demerits, SO (if so_issued_at), remarks, results by sub_category; answerKind() (now in lib/answerKind.ts, shared with SanitaryOrderView + followUp)
   SanitaryOrderView.tsx CHO-ESD-FR-04 render, window.print() via print.css [data-print-root], "Email copy" (admin) → send-sanitary-order
   AddEstablishmentModal.tsx  create/edit establishment; barangay list from lib/data/batangas_psgc.json (97 names); address stored as object
   EstablishmentHistoryModal.tsx  per-establishment logs (3/page) + summary + checklist view (passes establishment)
@@ -38,7 +38,7 @@ src/lib/
   ConnectionProvider.tsx isOnline (navigator.onLine); no write queue
   models.ts             TS types: Category, ChecklistTemplate, Establishment, InspectionLog, Profile, UploadBatch, ReviewQueueItem, Inspector
   ratingScale.ts        bands, PASSING_SCORE=70, isHighRisk, complianceLabel, UNSCORED_* labels (mirrors mobile core/rating_scale.dart)
-  followUp.ts           followUpOf(latestLog, today) → overdue | dueSoon | reinspection | notInspected | null; DUE_SOON_DAYS=7 (NonCompliance page)
+  followUp.ts           followUpOf(latestLog, today) → overdue | dueSoon | reinspection | notInspected | null; DUE_SOON_DAYS=7; failedItemCount(results) (NonCompliance page)
   inspectionDates.ts    isoDatePart, formatShortDate, byNewestFirst, latestLogByEstablishment, relativeInspectionAge (zone-less = as written)
   barangayGeo.ts        BARANGAY_BOUNDARIES (105 PSGC polygons from data/batangas_barangays.geojson.json), BARANGAY_NAMES,
                         normalizeBarangay, BARANGAY_ALIASES (~30), POBLACION_PATTERN (Brgy/Poblacion N → "barangay N"), canonicalBarangay, barangayOfEstablishment
@@ -100,11 +100,11 @@ Columns: Establishment, Owner, Permit No. (`business_permit_no || sanitary_permi
 (`complianceLabel`: lowest band shows "Fail"). Row click → EstablishmentHistoryModal. Add/Edit admin only. Does **not** hide delisted.
 
 **NonCompliance** (`/non-compliance`, both roles, read-only, added 2026-12-01) — follow-up worklist of active (non-delisted) establishments.
-Status from the newest log only (`lib/followUp.ts` `followUpOf(log, today)`, tested): latest log has `so_issued_at` or score < 70 →
+Status from the newest log only (`lib/followUp.ts` `followUpOf(log, today)`, tested): latest log scored 0–69 (Satisfactory; the only band the office reinspects, since 2026-12-18 — SO or failed items under a 70+ score no longer count) →
 `overdue` (deadline past) / `dueSoon` (≤ 7 days) / `reinspection` (later or no deadline); else no log dated in the current calendar year →
-`notInspected`; else not listed. An order is cleared only by a newer inspection without one. One-click view chips with counts
+`notInspected`; else not listed. Cleared only by a newer inspection scoring 70+. One-click view chips with counts
 (All / Not yet inspected / Needs reinspection = all three order statuses / Overdue / Due this week); `?view=` and `?barangay=` live in the URL;
-search name/owner/permit/SO no.; sorted most urgent first, 50/page; row click → EstablishmentHistoryModal. Export reuses
+Demerits column = `total_demerits` (fallback 100 − score, else —) + failed-item count; search name/owner/permit/SO no.; sorted most urgent first, 50/page; row click → EstablishmentHistoryModal. Export reuses
 `exportMasterlistToExcel` with the status sentence in REMARKS (`non-compliance-{view}-{date}.xlsx`) + `logEvent("EXPORT")`.
 
 **Inspections** — newest first, 20/page; search establishment/inspector, barangay, from/to dates (isoDatePart). Status "Completed" when

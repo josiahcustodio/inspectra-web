@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { Establishment, InspectionLog } from "@/lib/models";
 import { isoDatePart, isoTimePart } from "@/lib/inspectionDates";
 import { SanitaryOrderView } from "@/components/SanitaryOrderView";
+import { answerKind, type AnswerKind } from "@/lib/answerKind";
 
 // [REF: INSPECTION_CHECKLIST_VIEW]
 //
@@ -15,19 +16,6 @@ import { SanitaryOrderView } from "@/components/SanitaryOrderView";
 //
 // It owns the loading and error presentation too, because both callers fetch the
 // log lazily through fetchInspectionDetails and need the same three states.
-
-// The mobile client stores answers as 'Pass' / 'Fail' / 'NA'; logs from before
-// that convention used 'Compliant' / 'Non-Compliant'. Normalise both.
-type AnswerKind = "pass" | "fail" | "na";
-
-// Exported for SanitaryOrderView, which derives the order's defect table from
-// the same answers and must agree with this view about what a failure is.
-export function answerKind(answer: unknown): AnswerKind {
-  const a = String(answer ?? "").toLowerCase();
-  if (a === "pass" || a === "compliant") return "pass";
-  if (a === "fail" || a === "non-compliant") return "fail";
-  return "na";
-}
 
 const ANSWER_STYLE: Record<AnswerKind, { label: string; color: string; Icon: typeof CheckCircle2 }> = {
   pass: { label: "Pass", color: "#10b981", Icon: CheckCircle2 },

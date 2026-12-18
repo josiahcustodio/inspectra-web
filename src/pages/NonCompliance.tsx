@@ -2,7 +2,7 @@
 //
 // The follow-up worklist: every active establishment that still needs a visit,
 // either because it has not been inspected this year or because its newest
-// inspection left a Sanitary Order (or a failing score) open. The status rule
+// inspection scored Satisfactory (0–69), the only band the office reinspects. The status rule
 // lives in lib/followUp.ts; this page only filters, sorts and shows it.
 //
 // The view and barangay filters live in the URL, so a filtered list can be
@@ -21,7 +21,7 @@ import { COLLECTIONS, mapEstablishment, mapInspectionLog } from "@/lib/dataAcces
 import type { Establishment, InspectionLog } from "@/lib/models";
 import { barangayOfEstablishment, canonicalBarangay } from "@/lib/barangayGeo";
 import { formatShortDate, isoDatePart, latestLogByEstablishment } from "@/lib/inspectionDates";
-import { followUpOf, type FollowUp, type FollowUpStatus } from "@/lib/followUp";
+import { failedItemCount, followUpOf, type FollowUp, type FollowUpStatus } from "@/lib/followUp";
 import { toYmd } from "@/lib/import/normalize";
 import { exportIncludesCategory } from "@/lib/exportPrefs";
 import { exportMasterlistToExcel } from "@/lib/masterlistExport";
@@ -284,7 +284,7 @@ export function NonCompliance() {
             <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 bg-white z-10 shadow-sm border-b border-border">
                 <tr>
-                  {["Establishment", "Barangay", "Status", "SO No.", "Deadline", "Last Inspected", "Score"].map((h) => (
+                  {["Establishment", "Barangay", "Status", "SO No.", "Deadline", "Last Inspected", "Demerits", "Score"].map((h) => (
                     <th key={h} className="py-3 px-6 text-[10px] font-extrabold tracking-wider text-slate-500 uppercase whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -293,6 +293,10 @@ export function NonCompliance() {
                 {pageRows.map(({ establishment, barangay, log, followUp }) => {
                   const score = log?.percentage_rating ?? null;
                   const note = deadlineNote(followUp.daysLeft);
+                  // Stored total first; 100 − score for logs that never recorded it.
+                  // Absent stays a dash, never 0, which would claim a clean sheet.
+                  const demerits = log?.total_demerits ?? (score === null ? null : 100 - score);
+                  const failedItems = failedItemCount(log?.results);
                   return (
                   // Same row-opens-history pattern as [REF: ESTABLISHMENT_HISTORY_MODAL]:
                   // no role="button", so the row keeps its table semantics.
@@ -338,6 +342,14 @@ export function NonCompliance() {
                     </td>
                     <td className="py-3 px-6 text-sm text-slate-600 font-medium whitespace-nowrap">
                       {log?.inspection_date ? formatShortDate(log.inspection_date) : <span className="text-slate-400">—</span>}
+                    </td>
+                    <td className="py-3 px-6 text-sm font-medium text-slate-700 tabular-nums whitespace-nowrap">
+                      {demerits === null ? <span className="text-slate-400">—</span> : (
+                        <>
+                          {+demerits.toFixed(1)} pts
+                          {failedItems > 0 && <span className="ml-2 text-xs font-bold text-slate-500">{failedItems} item{failedItems === 1 ? "" : "s"}</span>}
+                        </>
+                      )}
                     </td>
                     <td className="py-3 px-6 text-sm font-bold tabular-nums" style={{ color: ratingColor(score) }}>
                       {score === null ? "—" : `${score.toFixed(1)}%`}

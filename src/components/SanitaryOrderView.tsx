@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { Establishment, InspectionLog } from "@/lib/models";
 import { isoDatePart } from "@/lib/inspectionDates";
-import { answerKind } from "@/components/InspectionChecklistView";
+import { answerKind } from "@/lib/answerKind";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/useAuth";
 

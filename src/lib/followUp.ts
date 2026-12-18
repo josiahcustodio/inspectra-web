@@ -1,11 +1,12 @@
 // [REF: FOLLOW_UP_STATUS]
 //
 // Which establishments still need a visit, decided from the newest inspection
-// log alone — there is no "resolved" column. An order stays open until a newer
-// inspection is written without one, so the reinspection itself is what clears
-// it. "Not yet inspected" is per calendar year: the office inspects every
+// log alone — there is no "resolved" column. Only a Satisfactory score (0–69)
+// is reinspected; it stays open until a newer inspection scores 70 or more, so
+// the reinspection itself is what clears it. "Not yet inspected" is per calendar year: the office inspects every
 // establishment yearly, so last year's visit does not count for this one.
 
+import { answerKind } from "./answerKind";
 import { isoDatePart } from "./inspectionDates";
 import type { InspectionLog } from "./models";
 import { isHighRisk } from "./ratingScale";
@@ -32,13 +33,12 @@ const dayNumber = (ymd: string): number => {
  * it needs nothing. `today` is the reader's "YYYY-MM-DD".
  */
 export function followUpOf(
-  log: Pick<InspectionLog, "inspection_date" | "percentage_rating" | "so_issued_at" | "deadline"> | undefined,
+  log: Pick<InspectionLog, "inspection_date" | "percentage_rating" | "deadline"> | undefined,
   today: string,
 ): FollowUp | null {
-  // A failing score with no order is included too: older inspections could
-  // fail without one being issued.
-  const failed = log?.percentage_rating != null && isHighRisk(log.percentage_rating);
-  if (log && (log.so_issued_at || failed)) {
+  // The office only reinspects the Satisfactory band (0–69). An order or failed
+  // items under a 70+ score, or an unscored log, do not trigger a reinspection.
+  if (log?.percentage_rating != null && isHighRisk(log.percentage_rating)) {
     const deadline = isoDatePart(log.deadline);
     if (deadline === "No Date") return { status: "reinspection", daysLeft: null };
     const daysLeft = dayNumber(deadline) - dayNumber(today);
@@ -52,3 +52,7 @@ export function followUpOf(
   }
   return null;
 }
+
+/** How many checklist answers in `results` are failures. */
+export const failedItemCount = (results: InspectionLog["results"]): number =>
+  (results ?? []).filter((r) => answerKind(r?.answer) === "fail").length;
