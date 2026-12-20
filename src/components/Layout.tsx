@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router";
+import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { isIdleExpired, readLastActivity, touchActivity } from "@/lib/sessionTimeout";
 import { useConnection } from "@/lib/ConnectionProvider";
 import { useAuth } from "@/lib/useAuth";
 import {
@@ -75,6 +77,38 @@ export function Layout() {
     await supabase.auth.signOut();
     navigate("/login", { replace: true });
   };
+
+  // [REF: SESSION_TIMEOUT]
+  const signedInAt = Date.parse(user?.last_sign_in_at ?? "") || 0;
+  useEffect(() => {
+    let done = false;
+    const expire = async () => {
+      if (done) return;
+      done = true;
+      await supabase.auth.signOut();
+      toast.info("You were signed out after 30 minutes of inactivity.");
+      navigate("/login", { replace: true });
+    };
+    const check = () => {
+      if (isIdleExpired(readLastActivity(), signedInAt, Date.now())) void expire();
+    };
+    check();
+    if (done) return;
+    touchActivity();
+    // Throttled: pointermove fires constantly and every write hits localStorage.
+    let lastWrite = Date.now();
+    const onActivity = () => {
+      if (Date.now() - lastWrite > 15_000) { lastWrite = Date.now(); touchActivity(lastWrite); }
+    };
+    const events = ["pointerdown", "pointermove", "keydown", "scroll", "wheel"] as const;
+    events.forEach(e => window.addEventListener(e, onActivity, { capture: true, passive: true }));
+    const timer = setInterval(check, 30_000);
+    return () => {
+      done = true;
+      clearInterval(timer);
+      events.forEach(e => window.removeEventListener(e, onActivity, { capture: true }));
+    };
+  }, [signedInAt, navigate]);
 
   return (
     // `relative` so sr-only (absolute) spans in table rows are clipped here

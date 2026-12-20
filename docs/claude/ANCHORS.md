@@ -29,7 +29,7 @@ UI column = where you see it: sidebar entry (admin at `/admin/*`, department hea
 | `ROLE_REDIRECT` | `routes.tsx` 19–62 | `/` sends each role to its home (admin/head dashboard, others `/account`) | landing on `/` |
 | `ROLE_REDIRECT_NON_STAFF` | `routes.tsx` 36–43 | pending / owner / officer → `/account`, never into the shell | — |
 | `WEB_AUTH_GUARD` | `components/AuthGuard.tsx` 10–75 | session → MFA → email → role gate; admin/department head without TOTP forced to Settings | every shell page |
-| `ADMIN_SHELL` | `components/Layout.tsx` 48–203 | sidebar (drawer < lg), header, account menu, sign out, content scroller | the frame around every page |
+| `ADMIN_SHELL` | `components/Layout.tsx` 52–241 | sidebar (drawer < lg), header, account menu, sign out, content scroller | the frame around every page |
 | `ROLE_NAV` | `components/Layout.tsx` 61–69 | `/admin` vs `/head` prefix; `adminOnly` items hidden for department head | sidebar items (Access, Audit Trail admin-only) |
 | `OFFLINE_BANNER` | `components/Layout.tsx` 181–192 | amber "You are offline" strip | top of page content when offline |
 | `CONNECTION_STATUS` | `lib/ConnectionProvider.tsx` 11–39 | `isOnline` from `navigator.onLine`; no write queue | feeds the banner |
@@ -56,6 +56,7 @@ UI column = where you see it: sidebar entry (admin at `/admin/*`, department hea
 | `WEB_AUTH_STATE` | `lib/useAuth.tsx` 198–227 | `onAuthStateChange` listener, `setTimeout(0)` to dodge the auth lock | — |
 | `WEB_SIGNIN_EMAIL` | `pages/Login.tsx` 76–123 | email + password sign-in, unconfirmed email → `/verify-email` | Login → "Sign in" |
 | `WEB_LOGIN_LOCKOUT` | `pages/Login.tsx` 80–84 + catch block, `lib/loginLock.ts` | 3 wrong passwords (`invalid_credentials` only) within 15 min lock that email for 60 s on this browser (localStorage); button counts down; client-side only | Login → "Sign in" after 3 failures |
+| `SESSION_TIMEOUT` | `components/Layout.tsx` 81–111, `lib/sessionTimeout.ts` | 30 min without pointer/key/scroll input signs the portal user out; last-activity stamp shared across tabs in localStorage, a newer sign-in outranks an old stamp; client-side only | any portal page left idle 30 min → back to Login with a toast |
 | `WEB_FORGOT_PASSWORD` | `pages/Login.tsx` 130–151 | reset-link dialog, also auto-opens when the lockout trips | Login → "Forgot password?" → "Send reset link" |
 | `WEB_MFA_CHALLENGE` | `pages/Login.tsx` 153–182 | TOTP step after password | Login → "Two-factor verification" OTP boxes |
 | `TOTP_CHALLENGE_VERIFY` | `lib/totp.ts` 3–23 | `challengeAndVerifyTotp(factorId, code)` → AAL2 | used by Login + Settings |
