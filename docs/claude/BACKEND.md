@@ -20,7 +20,7 @@ are never used for roles. The JWT is only read for `aal` by `mfa_satisfied()`.
 | `pending` | every new auth user (trigger `handle_new_user`) | nothing except read own profile row |
 | `officer` | field inspector (mobile) | read all staff data, insert/update establishments, permits, inspection_logs, upload evidence |
 | `admin` | CHO office admin (web) | everything, plus profiles, reference data, imports, audit_log, deletes. **Must have TOTP enrolled and be at AAL2.** |
-| `department_head` | read-only web viewer | read what staff read, write nothing; cannot read `upload_batches`, `review_queue`, `audit_log`. **Must have TOTP enrolled and be at AAL2 (SQL 13).** |
+| `department_head` | read-only web viewer | read what staff read, write nothing; reads `audit_log` (SQL 14); cannot read `upload_batches`, `review_queue`. **Must have TOTP enrolled and be at AAL2 (SQL 13).** |
 | `owner` | establishment point person (mobile, OTP sign-in) | SELECT only on their establishments (via `establishment_contacts`) and those establishments' inspection_logs |
 
 Helper functions (all `security definer`, `search_path = public`):
@@ -104,7 +104,7 @@ Index `checklist_templates_category_id_idx`. Live: 323 templates / 17 categories
 | tel_no | text | |
 | tin | text | |
 | "group" | text | `'food'` or `'non_food'` |
-| masterlist_sheet | text | source sheet; `'OSM_SEED'` = demo rows seeded from OpenStreetMap (109 rows live) |
+| masterlist_sheet | text | source sheet; `'OSM_SEED'` = rows seeded from OpenStreetMap (109 seeded; SQL 15 removes the 105 with no inspection, 4 stay) |
 | import_date_inspected / import_sssr / import_remarks | text | raw masterlist columns |
 | status | text | `'active'` or `'delisted'`; NULL treated as active |
 | source_batch_id / last_seen_batch_id | uuid | masterlist import batches |
@@ -181,7 +181,7 @@ Clearing `establishments.point_person_email` does **not** delete the grant.
 | changed_fields | text[] | default '{}' |
 | old_row / new_row | jsonb | |
 
-Grants: `authenticated` has SELECT only (INSERT/UPDATE/DELETE/TRUNCATE revoked). RLS SELECT: `is_admin()` + MFA.
+Grants: `authenticated` has SELECT only (INSERT/UPDATE/DELETE/TRUNCATE revoked). RLS SELECT: admin or department_head (SQL 14) + MFA.
 Only the service key can delete audit rows.
 
 Realtime publication `supabase_realtime` includes: profiles, categories, checklist_templates, establishments,

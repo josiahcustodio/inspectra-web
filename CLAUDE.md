@@ -39,7 +39,7 @@ identifier over reading whole pages (several pages are 400–700 lines). Everyth
 - **Barangays:** 105 PSGC polygons in `src/lib/data/`; `canonicalBarangay()` normalises spellings/aliases/"Poblacion N".
 - **Email:** Brevo (SMTP for Auth OTP/confirm/reset; HTTP API for Sanitary Orders). Templates in `supabase/templates/` use plain-text links.
 - **AI:** Edge Function `generate-barangay-summary` calls Anthropic `claude-opus-5-5` to draft an executive compliance report; web renders a jsPDF.
-- **Audit:** `audit_log` via triggers on 9 tables + `log_event()` RPC for sign-ins/exports/reports; admin-only; web `/admin/audit` shows plain sentences.
+- **Audit:** `audit_log` via triggers on 9 tables + `log_event()` RPC for sign-ins/exports/reports; read by admin + department_head; web `/admin/audit` and `/head/audit` show plain sentences.
 
 ## Security invariants for this repo — check whenever you write or review code
 

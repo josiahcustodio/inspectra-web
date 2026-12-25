@@ -199,7 +199,8 @@ export function Audit() {
   const [exporting, setExporting] = useState(false);
 
   // Owner-access rows carry only ids; these two (cached) tables turn them
-  // into an email and an establishment name.
+  // into an email and an establishment name. RLS shows a department head only
+  // their own profile, so those rows read "an owner" instead of the email.
   const { data: establishments } = useCollection(COLLECTIONS.establishments, mapEstablishment);
   const { data: profiles } = useCollection(COLLECTIONS.profiles, mapProfile);
   const names = useMemo(() => {

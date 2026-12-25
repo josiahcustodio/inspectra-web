@@ -43,7 +43,7 @@ const baseNavItems: { path: string; label: string; icon: typeof LayoutDashboard;
   { path: "inspectors", label: "Inspectors", icon: Users },
   { path: "masterlist", label: "Masterlist", icon: Table2 },
   { path: "access", label: "Access", icon: UserCog, adminOnly: true },
-  { path: "audit", label: "Audit Trail", icon: History, adminOnly: true },
+  { path: "audit", label: "Audit Trail", icon: History },
   { path: "settings", label: "Settings", icon: SettingsIcon },
 ];
 

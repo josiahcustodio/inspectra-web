@@ -72,7 +72,7 @@ ARCHITECTURE.md         older architecture notes, partly stale (lists Signup.tsx
 
 No `/signup` (removed on purpose: web has no self-registration), no 404 route, no Google sign-in, no forgot-password link on web
 (reset is requested from the mobile app and completed on web `/reset-password`).
-Layout nav prefix is `/admin` for admin else `/head`; Access and Audit Trail are `adminOnly`. Write buttons in pages check `role === 'admin'`;
+Layout nav prefix is `/admin` for admin else `/head`; Access is `adminOnly`. Write buttons in pages check `role === 'admin'`;
 RLS is the real enforcement (department_head writes fail server-side).
 
 ## Auth on web
@@ -147,7 +147,7 @@ Algorithm (`lib/import/`):
 Role change = `profiles.update({role})`. `ASSIGNABLE = pending|officer|department_head`; admin cannot be granted here
 (maintainer uses `migration/promote_admin.py`), owner never set here (auto via triggers). Own row locked.
 
-**Audit** (admin) — server-paged `audit_log` 25/page (`count:'exact'`, order at desc). Filters: type → table_name groups
+**Audit** (admin, department head) — server-paged `audit_log` 25/page (`count:'exact'`, order at desc). Filters: type → table_name groups
 (inspection_logs; establishments+permits; profiles; contacts+rejections; inspectors; templates+categories; events), date range, search
 `actor_email.ilike OR row_label.ilike`. Each row rendered as one plain sentence (`describe()`) + before/after of `changed_fields` with
 FIELD_LABEL map and HIDDEN regex. Excel export cap 5000 → `logEvent("EXPORT")`. Resolves ids via establishments + profiles.

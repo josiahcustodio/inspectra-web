@@ -81,7 +81,7 @@ Confirm → edge function `generate-barangay-summary` (Anthropic `claude-opus-5-
 ## 8. Audit trail
 
 `audit_log` filled by `audit_row()` triggers on 9 tables (skips no-op updates) + `log_event()` RPC for SIGN_IN / EXPORT / REPORT from web.
-Admin-only read, nobody can write/delete through the API. Web Audit page renders plain sentences + before/after and exports Excel (cap 5000).
+Read by admins and department heads (SQL 14), nobody can write/delete through the API. Web Audit page renders plain sentences + before/after and exports Excel (cap 5000).
 Not captured: failed sign-ins, mobile sign-ins, department_head read access.
 
 ## 9. Map / GIS

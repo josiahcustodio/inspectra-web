@@ -30,7 +30,7 @@ UI column = where you see it: sidebar entry (admin at `/admin/*`, department hea
 | `ROLE_REDIRECT_NON_STAFF` | `routes.tsx` 36–43 | pending / owner / officer → `/account`, never into the shell | — |
 | `WEB_AUTH_GUARD` | `components/AuthGuard.tsx` 10–75 | session → MFA → email → role gate; admin/department head without TOTP forced to Settings | every shell page |
 | `ADMIN_SHELL` | `components/Layout.tsx` 52–241 | sidebar (drawer < lg), header, account menu, sign out, content scroller | the frame around every page |
-| `ROLE_NAV` | `components/Layout.tsx` 61–69 | `/admin` vs `/head` prefix; `adminOnly` items hidden for department head | sidebar items (Access, Audit Trail admin-only) |
+| `ROLE_NAV` | `components/Layout.tsx` 61–69 | `/admin` vs `/head` prefix; `adminOnly` items hidden for department head | sidebar items (Access admin-only) |
 | `OFFLINE_BANNER` | `components/Layout.tsx` 181–192 | amber "You are offline" strip | top of page content when offline |
 | `CONNECTION_STATUS` | `lib/ConnectionProvider.tsx` 11–39 | `isOnline` from `navigator.onLine`; no write queue | feeds the banner |
 | `WEB_SUPABASE_INIT` | `lib/supabase.ts` 3–41 | client (no local table cache) + `fetchAllRows` paged 1000 | — |
@@ -142,7 +142,7 @@ UI column = where you see it: sidebar entry (admin at `/admin/*`, department hea
 
 | Anchor | Where | What | UI |
 |---|---|---|---|
-| `AUDIT_TRAIL_PAGE` | `pages/Audit.tsx` 13–443 | `audit_log` rows as plain sentences, filters, paging | sidebar **Audit Trail** (admin) → "Refresh" |
+| `AUDIT_TRAIL_PAGE` | `pages/Audit.tsx` 13–443 | `audit_log` rows as plain sentences, filters, paging | sidebar **Audit Trail** (admin, department head) → "Refresh" |
 | `AUDIT_EXPORT` | `pages/Audit.tsx` 254–293 | capped export of the filtered trail | "Export to Excel" |
 | `AUDIT_EVENTS` | `lib/auditEvents.ts` 3–16 | `logEvent(kind,label)` → RPC `log_event`, fire-and-forget | sign-in, exports, reports |
 

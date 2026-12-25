@@ -115,7 +115,7 @@ export const router = createBrowserRouter([
               // (profiles_update) and so is establishment_contacts, so an
               // officer would get a page whose every write fails.
               { path: "access", Component: Access },
-              // Admin branch only: audit_log_select is is_admin() in RLS.
+              // Admins and department heads: audit_log_select in 14_head_audit_read.sql.
               { path: "audit", Component: Audit },
               { path: "settings", Component: Settings },
             ],
@@ -138,6 +138,7 @@ export const router = createBrowserRouter([
               { path: "gis-map", Component: GISMap },
               { path: "inspectors", Component: Inspectors },
               { path: "masterlist", Component: Masterlist },
+              { path: "audit", Component: Audit },
               { path: "settings", Component: Settings },
             ],
           }
