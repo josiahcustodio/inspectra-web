@@ -5,7 +5,7 @@
 // client changes and nobody remembers this function has its own copy.
 
 import { assertEquals } from "jsr:@std/assert";
-import { aggregate, bandOf, barangayOf, isFailedAnswer, logBarangayResolver } from "./aggregate.ts";
+import { aggregate, bandOf, barangayOf, isFailedAnswer, logBarangayResolver, manilaDate } from "./aggregate.ts";
 
 Deno.test("band thresholds mirror ratingScale.ts (90 / 70, inclusive)", () => {
   assertEquals(bandOf(90), "excellent");
@@ -81,4 +81,16 @@ Deno.test("aggregate counts, averages, violations and the Unknown bucket", () =>
   // index.ts filters to the selected barangays this way, "Unknown" included.
   const resolve = logBarangayResolver(establishments);
   assertEquals(logs.map(resolve), ["Alangilan", "Alangilan", "Unknown"]);
+});
+
+Deno.test("manilaDate: start and end of a Manila day stay on that date", () => {
+  // 2026-08-12T00:00+08:00 is 2026-08-11T16:00Z — the instant that made the narrative a day early.
+  assertEquals(manilaDate(new Date("2026-08-12T00:00:00+08:00")), "2026-08-12");
+  assertEquals(manilaDate(new Date("2026-08-12T23:59:59.999+08:00")), "2026-08-12");
+});
+
+Deno.test("manilaDate: a one-day range gives the same date twice", () => {
+  const from = new Date("2026-11-10T00:00:00+08:00");
+  const to = new Date("2026-11-10T23:59:59.999+08:00");
+  assertEquals([manilaDate(from), manilaDate(to)], ["2026-11-10", "2026-11-10"]);
 });

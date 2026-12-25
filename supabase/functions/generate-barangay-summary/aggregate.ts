@@ -77,6 +77,11 @@ export function bandOf(score: number): "excellent" | "very_satisfactory" | "sati
   return "satisfactory";
 }
 
+/** Asia/Manila calendar date (YYYY-MM-DD) of an instant; en-CA formats as ISO date. */
+export function manilaDate(d: Date): string {
+  return d.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+}
+
 /** Resolves a log to its barangay's bucket name. */
 export function logBarangayResolver(establishments: EstablishmentRow[]): (log: LogRow) => string {
   const estBarangay = new Map<string, string>();

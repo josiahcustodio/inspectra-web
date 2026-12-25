@@ -25,7 +25,7 @@
 
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { aggregate, BarangaySummary, EstablishmentRow, LogRow, logBarangayResolver } from "./aggregate.ts";
+import { aggregate, BarangaySummary, EstablishmentRow, LogRow, logBarangayResolver, manilaDate } from "./aggregate.ts";
 
 // Browser calls (supabase.functions.invoke) are cross-origin preflighted.
 const CORS_HEADERS = {
@@ -229,7 +229,8 @@ async function handle(req: Request): Promise<Response> {
     // Opus 5.5 defaults to "medium"; grounding an official report earns "high".
     output_config: { effort: "high", format: { type: "json_schema", schema: NARRATIVE_SCHEMA } },
     system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: buildPrompt(city, detailed, rest, from.toISOString(), to.toISOString(), scope) }],
+    // Manila dates, not UTC instants: midnight +08:00 is the previous day in UTC.
+    messages: [{ role: "user", content: buildPrompt(city, detailed, rest, manilaDate(from), manilaDate(to), scope) }],
   });
 
   if (response.stop_reason === "refusal") {
