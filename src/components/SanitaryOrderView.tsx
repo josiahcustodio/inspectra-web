@@ -63,7 +63,7 @@ function addressLine(est: Establishment | null | undefined): string {
   if (!parts.some((p) => p && p === est.barangay)) parts.push(est.barangay ?? "");
 
   const line = parts
-    .map((p) => (typeof p === "string" ? p.trim() : ""))
+    .map((p) => (typeof p === "string" ? p.trim().replace(/,+$/, "") : ""))
     .filter(Boolean)
     .join(", ");
   return line || BLANK;
@@ -73,8 +73,8 @@ interface SanitaryOrderViewProps {
   log: InspectionLog;
   /** The establishment, when the caller has it. The Name and Address lines of
    *  the form come off this record, not the log — the log denormalises only
-   *  the business name. Absent (the Inspections list has no establishment in
-   *  hand) those lines print blank, exactly as an unfilled form would. */
+   *  the business name. Absent, those lines print blank, exactly as an
+   *  unfilled form would. */
   establishment?: Establishment | null;
 }
 

@@ -356,6 +356,7 @@ export function Inspections() {
 
           <InspectionChecklistView
             log={detail}
+            establishment={establishments?.find((e) => e.id === selected?.establishment_id) ?? null}
             isLoading={isDetailLoading}
             error={detailError}
             onRetry={() => selected && openDetails(selected)}
