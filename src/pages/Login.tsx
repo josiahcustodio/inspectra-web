@@ -21,7 +21,7 @@ const LEGAL = {
       "Inspectra is operated by the Batangas City Health Office (CHO) to record sanitary inspections of business establishments.",
       "What we collect: your account email, name and role; inspection records you create (establishment details, checklist answers, scores and the names on each record); and an audit trail of changes made under your account.",
       "Why: to issue and track sanitary permits and sanitary orders, and to keep an accountable record of every inspection, as required of the CHO under P.D. 856 (Code on Sanitation of the Philippines).",
-      "Who sees it: CHO administrators and inspectors with an issued account. Sanitary order copies are emailed only to the establishment's point person.",
+      "Who sees it: CHO administrators and inspectors with an issued account. An establishment's owner or point person can view only that establishment's inspection results and sanitary orders in the mobile app.",
       "Retention: inspection records are kept as official CHO records. Accounts are removed by the administrator when access ends.",
       "Your rights under the Data Privacy Act of 2012 (R.A. 10173): you may ask the CHO to view or correct the personal data held about you.",
     ],

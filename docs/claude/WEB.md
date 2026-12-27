@@ -22,7 +22,7 @@ src/components/
   Layout.tsx            shell: sidebar (drawer < lg), role-prefixed nav, offline banner, account menu, sign out
   PageStrip.tsx         pagination control (uses lib/pagination pageNumbers)
   InspectionChecklistView.tsx  read-only log detail: rating, demerits, SO (if so_issued_at), remarks, results by sub_category; answerKind() (now in lib/answerKind.ts, shared with SanitaryOrderView + followUp)
-  SanitaryOrderView.tsx CHO-ESD-FR-04 render, window.print() via print.css [data-print-root], "Email copy" (admin) → send-sanitary-order
+  SanitaryOrderView.tsx CHO-ESD-FR-04 render, window.print() via print.css [data-print-root]
   AddEstablishmentModal.tsx  create/edit establishment; barangay list from lib/data/batangas_psgc.json (97 names); address stored as object
   EstablishmentHistoryModal.tsx  per-establishment logs (3/page) + summary + checklist view (passes establishment)
   BarangaySummaryDialog.tsx  AI executive report: scope (dates, barangays) → preview → generate-barangay-summary → jsPDF → logEvent REPORT
@@ -53,7 +53,7 @@ src/lib/
   import/               masterlist xlsx import: parseWorkbook.ts, normalize.ts, matchRows.ts, runImport.ts
   data/                 batangas_barangays.geojson.json (105), batangas_psgc.json (97 dropdown names)
 src/styles/             index.css, theme.css, print.css
-supabase/functions/     generate-barangay-summary, send-sanitary-order, provision-owner (obsolete) — see BACKEND.md §6
+supabase/functions/     generate-barangay-summary, provision-owner (obsolete) — see BACKEND.md §6
 supabase/templates/     auth email templates — see BACKEND.md §5
 docs/SECURITY_HEADERS.md  CSP rationale + ZAP triage; docs/design-notes/ = original Figma briefs (historical, band scheme differs)
 scripts/check-compliance-pdf.mjs  manual PDF smoke (node scripts/check-compliance-pdf.mjs [outdir])
@@ -108,8 +108,8 @@ Demerits column = `total_demerits` (fallback 100 − score, else —) + failed-i
 `exportMasterlistToExcel` with the status sentence in REMARKS (`non-compliance-{view}-{date}.xlsx`) + `logEvent("EXPORT")`.
 
 **Inspections** — newest first, 20/page; search establishment/inspector, barangay, from/to dates (isoDatePart). Status "Completed" when
-`percentage_rating != null` else "Scheduled". Detail dialog → `fetchInspectionDetails(id)` → InspectionChecklistView **without `establishment`**
-(known bug: SO prints blank Name/Address here; emailed copy is correct).
+`percentage_rating != null` else "Scheduled". Detail dialog → `fetchInspectionDetails(id)` → InspectionChecklistView, with the establishment
+loaded so the SO shows Name/Address (fixed 2026-12-25).
 
 **GISMap** — Leaflet, tiles `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, 105 barangay polygons. Each establishment joined to its latest log,
 bucketed excellent / verySatisfactory / satisfactory / notInspected. Fill = worst band present in barangay; opacity `0.1 + density*0.2`;

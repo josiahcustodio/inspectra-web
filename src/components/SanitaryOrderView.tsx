@@ -1,12 +1,8 @@
-import { useState } from "react";
-import { Mail, Printer } from "lucide-react";
-import { toast } from "sonner";
+import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Establishment, InspectionLog } from "@/lib/models";
 import { isoDatePart } from "@/lib/inspectionDates";
 import { answerKind } from "@/lib/answerKind";
-import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/lib/useAuth";
 
 // [REF: SANITARY_ORDER_VIEW]
 //
@@ -24,6 +20,9 @@ import { useAuth } from "@/lib/useAuth";
 // Read-only on purpose. `dataAccess.ts` has no saveInspectionLog: logs are
 // written by the mobile client at inspection time, and that includes the
 // order. Correcting one happens on the phone, not at the desk.
+//
+// Nothing is e-mailed from here: the owner reads the order in the mobile app
+// (removed 2026-12-27 at the project's request).
 
 // shortcut: the City Health Officer's name is printed on the controlled form
 // itself, so it is a constant here. Move it to a settings row when the office
@@ -79,46 +78,6 @@ interface SanitaryOrderViewProps {
 }
 
 export function SanitaryOrderView({ log, establishment }: SanitaryOrderViewProps) {
-  // Local, not refetched: the dialog's log came from a one-shot
-  // fetchInspectionDetails, so the stamp this component earns is shown from
-  // here rather than by invalidating a query this component does not own.
-  const [sentAt, setSentAt] = useState<string | null>(log.email_sent_at ?? null);
-  const [sending, setSending] = useState(false);
-  // send-sanitary-order refuses a department head server-side; don't offer it.
-  const canSend = useAuth().role === "admin";
-
-  const emailCopy = async () => {
-    setSending(true);
-    // `resend` is sent explicitly rather than defaulted in the function: a
-    // legal notice mailed twice with two timestamps invites an argument about
-    // which copy counts, so the second send is always a deliberate act.
-    const { data, error } = await supabase.functions.invoke("send-sanitary-order", {
-      body: { logId: log.id, resend: sentAt != null },
-    });
-    setSending(false);
-
-    if (error) {
-      // On a non-2xx the SDK gives a generic FunctionsHttpError; the real
-      // message ("This establishment has no point person email...") is in the
-      // response body, and it is the only version worth showing an operator.
-      let message = error.message;
-      try {
-        const body = await (error as { context?: Response }).context?.json();
-        if (body?.error) message = body.error;
-      } catch {
-        // Body wasn't JSON (e.g. a gateway error page) — generic stands.
-      }
-      toast.error(message);
-      return;
-    }
-
-    const at = (data as { emailSentAt?: string } | null)?.emailSentAt ?? null;
-    setSentAt(at);
-    toast.success(
-      `Copy emailed to ${(data as { to?: string } | null)?.to ?? "the point person"}.`,
-    );
-  };
-
   // The order's own date, falling back to the inspection date: the form shows
   // both and in practice they are the same day — the notice is served on site.
   // isoDatePart renders its own "No Date" for a missing value, so no
@@ -147,18 +106,10 @@ export function SanitaryOrderView({ log, establishment }: SanitaryOrderViewProps
     <div className="space-y-3">
       <div className="flex items-center justify-between" data-print-hide>
         <h4 className="font-bold text-slate-900 text-sm">Sanitary Order</h4>
-        <div className="flex items-center gap-2">
-          {canSend && (
-            <Button variant="outline" size="sm" onClick={emailCopy} disabled={sending}>
-              <Mail className="w-4 h-4 mr-1.5" />
-              {sending ? "Sending…" : sentAt ? "Email copy again" : "Email copy"}
-            </Button>
-          )}
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="w-4 h-4 mr-1.5" />
-            Print / Save as PDF
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" onClick={() => window.print()}>
+          <Printer className="w-4 h-4 mr-1.5" />
+          Print / Save as PDF
+        </Button>
       </div>
 
       {/* The printable subtree. print.css hides everything else on the page
@@ -293,16 +244,6 @@ export function SanitaryOrderView({ log, establishment }: SanitaryOrderViewProps
           <p className="text-xs">{CITY_HEALTH_OFFICER_TITLE}</p>
         </div>
       </div>
-
-      {/* Delivery state, for the office rather than the recipient — so it sits
-          outside the printable form. `email_sent_at` is the only delivery
-          claim this system can defend: it records that a copy was sent, never
-          that anyone read it. */}
-      <p className="text-xs text-muted-foreground" data-print-hide>
-        {sentAt
-          ? `A copy was emailed on ${isoDatePart(sentAt)}.`
-          : "No copy has been emailed yet."}
-      </p>
     </div>
   );
 }

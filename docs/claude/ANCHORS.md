@@ -88,7 +88,7 @@ UI column = where you see it: sidebar entry (admin at `/admin/*`, department hea
 | `ESTABLISHMENT_HISTORY_SUMMARY` | `components/EstablishmentHistoryModal.tsx` 128–163 | count, latest score, last inspected | strip at top of the modal |
 | `ESTABLISHMENT_FORM_SAVE` | `components/AddEstablishmentModal.tsx` 114–176 | validate, build address object, `saveEstablishment` | "Add Establishment" (header) / pencil "Edit Establishment" (row) → Save |
 | `INSPECTION_CHECKLIST_VIEW` | `components/InspectionChecklistView.tsx` 8–219 | read-only log: rating, demerits, remarks, results by sub-category, SO if issued | right pane of history modal; Inspections detail dialog |
-| `SANITARY_ORDER_VIEW` | `components/SanitaryOrderView.tsx` 11–308 | CHO-ESD-FR-04 render, print, email via Edge Function | inside checklist view when `so_issued_at` → "Print / Save as PDF", "Email copy" (admin) |
+| `SANITARY_ORDER_VIEW` | `components/SanitaryOrderView.tsx` 11–308 | CHO-ESD-FR-04 render, print | inside checklist view when `so_issued_at` → "Print / Save as PDF" |
 
 ### Inspections
 
@@ -150,10 +150,6 @@ UI column = where you see it: sidebar entry (admin at `/admin/*`, department hea
 
 | Anchor | Where | What | UI |
 |---|---|---|---|
-| `SO_EMAIL_DELIVERY` | `send-sanitary-order/index.ts` 1–255 | auth check, load order, render, Brevo send, stamp `email_sent_at` | "Email copy" button |
-| `SO_EMAIL_RENDER` | `send-sanitary-order/render.ts` 1–273 | HTML/text body of the order email | — |
-| `SO_EMAIL_ESCAPE` | `send-sanitary-order/render.ts` 43–60 (test `render.test.ts` 49) | escape inspector free text | — |
-| `SO_EMAIL_DATE_ZONE` | `send-sanitary-order/render.ts` 62–81 (test `render.test.ts` 108) | dates in Asia/Manila | — |
 | `PROVISION_OWNER` | `provision-owner/index.ts` 1–248 | **obsolete** — owner grants now come from DB triggers | none |
 | `NEVER_DEMOTE_STAFF` | `provision-owner/index.ts` 163–174 | admin/officer never downgraded to owner | none |
 

@@ -62,7 +62,7 @@ export interface Establishment {
   floor_area_sqm?: number | null;
   tel_no?: string | null;
   tin?: string | null;
-  // Where an emailed copy of a Sanitary Order goes. Captured on the mobile
+  // Who may read this record as its owner in the app. Captured on the mobile
   // form at inspection time — the only moment anyone is standing in front of
   // the person who knows it — and editable here. Absent on every record
   // created before the order existed.
@@ -131,9 +131,6 @@ export interface InspectionLog {
   // The form's "Received by" line: the name of the owner or point person
   // acknowledging service on site.
   received_by_name?: string | null;
-  // Stamped by the delivery function, server-side. Null means "not emailed",
-  // which is also the state of every order issued before delivery existed.
-  email_sent_at?: string | null;
   // Per-item checklist answers, read straight off the `results` jsonb array on
   // the `inspection_logs` row — the same shape the Flutter client writes, so
   // both clients read and write the same place. The Firestore-era

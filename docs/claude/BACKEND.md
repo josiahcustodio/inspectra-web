@@ -138,7 +138,7 @@ RLS: SELECT `can_read()` OR (role owner AND `owns_establishment(id)`); INSERT/UP
 | deadline | date | |
 | received_by_name | text | |
 | received_signature_url / received_signature_sha256 | text | dead, kept |
-| email_sent_at | timestamptz | set only by `send-sanitary-order` |
+| email_sent_at | timestamptz | history only; was set by `send-sanitary-order` (removed 2026-12-27) |
 | proposed_point_person_name / proposed_point_person_email | text | inspector-recorded owner contact; triggers owner grant |
 | results | jsonb | not null '[]'; per checklist item answer (see FLOWS.md §Inspection) |
 
@@ -235,12 +235,10 @@ Owners and pending users have no storage access.
 All: POST + OPTIONS (CORS `*`), 405 otherwise, verify caller JWT with `auth.getUser()` → 401 if absent, errors → `500 {error}`.
 Deploy: `npx -y supabase@2 functions deploy <name> --project-ref fwtgdgeiffnvqyrobixc --yes` with `SUPABASE_ACCESS_TOKEN` set.
 
-### send-sanitary-order — LIVE, used by web `SanitaryOrderView.tsx`
-Body `{logId, resend?}` → `{sent:true, to, emailSentAt}`. Runs under the **caller's JWT only** (so RLS applies and the audit
-trigger attributes the `email_sent_at` UPDATE to the officer/admin). Role must be admin|officer (403). 404 log missing;
-422 no `so_issued_at`, no establishment, or empty `point_person_email`; 409 already sent unless `resend:true`.
-Renders HTML via `render.ts`, sends through Brevo HTTP API `POST https://api.brevo.com/v3/smtp/email`, then sets
-`inspection_logs.email_sent_at`. Secrets: `BREVO_API_KEY`, `SANITARY_ORDER_FROM` ("Name <addr>").
+### send-sanitary-order — **removed 2026-12-27**
+Used to e-mail a copy of the order through the Brevo HTTP API. Source and web button are gone; the owner reads the order in the app.
+Delete the deployed copy too: `npx -y supabase@2 functions delete send-sanitary-order --project-ref fwtgdgeiffnvqyrobixc`.
+`inspection_logs.email_sent_at` and old audit entries stay as history.
 
 ### generate-barangay-summary — LIVE, used by web `BarangaySummaryDialog.tsx`
 Body `{from?, to?, barangays?[]}` (default 90-day window, max 366 days). **No role check**; RLS under the caller's JWT limits data.

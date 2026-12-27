@@ -26,10 +26,10 @@ export function AddEstablishmentModal({ open, onOpenChange, establishmentToEdit,
   const [categoryId, setCategoryId] = useState<string>("1");
   const [barangay, setBarangay] = useState("");
   const [street, setStreet] = useState("");
-  // Where an emailed copy of a Sanitary Order goes. Usually filled by the
-  // inspector on the phone at inspection time — this is the desk-side way to
-  // correct a typo, which matters because a wrong address silently sends a
-  // legal notice to a stranger.
+  // The address the owner signs in to the mobile app with. Usually filled by
+  // the inspector on the phone at inspection time — this is the desk-side way
+  // to correct a typo, which matters because whoever holds this address can
+  // read the establishment's results and Sanitary Orders.
   const [pointPersonName, setPointPersonName] = useState("");
   const [pointPersonEmail, setPointPersonEmail] = useState("");
   
@@ -278,7 +278,7 @@ export function AddEstablishmentModal({ open, onOpenChange, establishmentToEdit,
                 type="email"
                 value={pointPersonEmail}
                 onChange={(e) => setPointPersonEmail(e.target.value)}
-                placeholder="For Sanitary Order copies"
+                placeholder="For owner sign-in on the app"
               />
             </div>
           </div>

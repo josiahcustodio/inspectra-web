@@ -113,7 +113,6 @@ export const mapInspectionLog = (id: string, data: any): InspectionLog => ({
   time_given: data.time_given ?? null,
   deadline: data.deadline ?? null,
   received_by_name: data.received_by_name ?? null,
-  email_sent_at: data.email_sent_at ?? null,
   results: Array.isArray(data.results) ? data.results : [],
 });
 

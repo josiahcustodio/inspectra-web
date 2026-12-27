@@ -9,7 +9,7 @@ paste-ready text live in `../../docs/Inspectra_Testing_Guide_2026-11-09.pdf` (pa
 | Suite | Where | Command | Last run (2026-11-09) |
 |---|---|---|---|
 | Web unit tests (vitest) | this repo, `src/**/*.test.ts` | `npm test` | 7 files, 52 tests, all pass, 1.1 s |
-| Edge Function tests (Deno) | this repo, `supabase/functions/*/…test.ts` | `npm run test:functions` (needs Deno ≥ 2) | 2 files, 18 tests, all pass |
+| Edge Function tests (Deno) | this repo, `supabase/functions/*/…test.ts` | `npm run test:functions` (needs Deno ≥ 2) | 1 file, 6 tests, all pass |
 | Mobile unit + widget tests (flutter_test) | `inspectra-mobile/test/*.dart` | `flutter test` | 11 files, 109 tests, all pass, ~2 min |
 | Security: RLS probes (Python, live project) | maintainer's untracked `migration/rls_probes.py`, `rls_probes_audit.py` | `python migration/rls_probes.py` then `python migration/rls_probes_audit.py` (needs `migration/.env`) | 27/27 and 19/19 pass |
 
@@ -42,7 +42,7 @@ FR ids follow Table 1 of the 2026-11-08 manuscript. "Manual" = form in the PDF, 
 | FR-09 Inspection Record History | web `inspectionDates.test` (6), `pagination.test` (2); mobile `inspection_history_provider_test` (2) | history modal vs mobile history |
 | FR-10 Two-Factor Authentication | probes: admin at AAL1 is refused, passes only after TOTP verify (`sign_in_admin`) | enrol on device, wrong code refused |
 | FR-11 Account Approval / Roles | probes: new account is `pending` and reads nothing until promoted; officer and head cannot promote themselves | promote via Access page |
-| FR-12 Sanitary Order Issuance | mobile `sanitary_order_test` (28); edge `send-sanitary-order/render.test` (14) | e-mail received once, `email_sent_at` set |
+| FR-12 Sanitary Order Issuance | mobile `sanitary_order_test` (28) | order shown on the web and in the owner view |
 | FR-13 Establishment Owner Access | mobile `owner_signin_dialog_test` (6) | owner sees only own establishment (no RLS probe for `owner` yet — gap) |
 | FR-14 AI Barangay Report | web `complianceReportScope.test` (7); edge `aggregate.test` (4) | AI narrative figures vs dashboard (form F-14) |
 | FR-15 GIS Map | web `barangayGeo.test` (7: 105 polygons, aliases, Poblacion N, address walk) | shading matches lowest band; pin opens summary |

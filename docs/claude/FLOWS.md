@@ -39,8 +39,7 @@ Web `answerKind()` (`lib/answerKind.ts`) maps pass/compliant → pass, fail/non-
 - Created only on mobile at submit time: `so_issued_at` (marker), `so_no` (free text, unique per Manila year), `time_given`, `deadline`, `received_by_name`.
   Defects = results with Fail, each needing note + correction. No signatures anywhere (removed 2026-11-06; columns/bucket kept, empty).
 - Web `SanitaryOrderView` renders it inside the log detail (Inspections dialog or Establishment history); Print/Save as PDF via `window.print()`.
-- "Email copy" (web, admin UI; function allows admin|officer) → edge function `send-sanitary-order` → Brevo API → `inspection_logs.email_sent_at`.
-  409 if already sent unless `resend:true`. Recipient = `establishments.point_person_email`. The UPDATE lands in audit_log attributed to the caller.
+- No e-mail copy since 2026-12-27; the owner reads the order in the mobile app.
 - Owner mobile home shows deadline countdown (amber ≤3 d, red overdue).
 
 ## 4. Owner (point person) access — automatic since 2026-11-07
@@ -62,7 +61,7 @@ Web `answerKind()` (`lib/answerKind.ts`) maps pass/compliant → pass, fail/non-
 - Sign-in loop bug (fixed in b5): gotrue `listFactors()` triggers `tokenRefreshed`, which re-entered the mobile auth listener → 429 → sign-out. Mobile now ignores `tokenRefreshed`.
 - Password reset: requested from mobile "Forgot Password?" → Reset-password template → web `/reset-password?token_hash&type=recovery` → `verifyOtp` → TOTP if enrolled → `updateUser`. Web has no forgot-password link itself.
 - Invites: Invite template → `/reset-password?type=invite`.
-- Emails: Brevo SMTP for Auth mail (OTP, confirm, reset) and Brevo HTTP API for Sanitary Orders. Templates use plain-text links because Brevo click tracking rewrites `<a>` hrefs to a host that times out.
+- Emails: Brevo SMTP for Auth mail only (OTP, confirm, reset). Templates use plain-text links because Brevo click tracking rewrites `<a>` hrefs to a host that times out.
 - Google OAuth: web client exists in Supabase config, but no client uses it (web has no button; mobile removed it). Android OAuth client was never created.
 
 ## 6. Masterlist import (web, admin)
@@ -114,6 +113,7 @@ Not captured: failed sign-ins, mobile sign-ins, department_head read access.
 - 2026-11-06: AI executive PDF; signatures removed everywhere; APK self-update built; b4 published.
 - 2026-11-07: auto owner approval (SQL 10); admin MFA required (SQL 11); mobile nav rework (map FAB, profile tab, QR removed, GPS pin).
 - 2026-11-08: audit logbook rewrite + `log_event` (SQL 12); b5 published; `grant_point_person` EXECUTE revoked.
+- 2026-12-27: Sanitary Order e-mail copy removed (web button, Edge Function source, its 14 tests).
 
 ## 12. Open issues (2026-11-08)
 

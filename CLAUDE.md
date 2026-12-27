@@ -34,10 +34,10 @@ identifier over reading whole pages (several pages are 400–700 lines). Everyth
 - **Scoring (mobile computes, web displays):** `score = clamp(100 − Σ weights of FAIL items, 0, 100)`; N/A costs nothing.
   Bands: 90–100 Excellent (green #10B981), 70–89 Very Satisfactory (amber #F59E0B), 0–69 Satisfactory = failing/high-risk (red #EF4444).
   `PASSING_SCORE = 70`. Unscored log = "Scheduled". Defined in `src/lib/ratingScale.ts` and mobile `lib/core/rating_scale.dart`.
-- **Sanitary Order (CHO-ESD-FR-04):** created on mobile when any item fails (`so_issued_at` marks it); viewed/printed on web; emailed to the
-  establishment's point person via Edge Function `send-sanitary-order` (Brevo). No signatures (removed 2026-11-06).
+- **Sanitary Order (CHO-ESD-FR-04):** created on mobile when any item fails (`so_issued_at` marks it); viewed/printed on web; the owner
+  reads it in the mobile app. Not e-mailed (removed 2026-12-27). No signatures (removed 2026-11-06).
 - **Barangays:** 105 PSGC polygons in `src/lib/data/`; `canonicalBarangay()` normalises spellings/aliases/"Poblacion N".
-- **Email:** Brevo (SMTP for Auth OTP/confirm/reset; HTTP API for Sanitary Orders). Templates in `supabase/templates/` use plain-text links.
+- **Email:** Brevo (SMTP for Auth OTP/confirm/reset only). Templates in `supabase/templates/` use plain-text links.
 - **AI:** Edge Function `generate-barangay-summary` calls Anthropic `claude-opus-5-5` to draft an executive compliance report; web renders a jsPDF.
 - **Audit:** `audit_log` via triggers on 9 tables + `log_event()` RPC for sign-ins/exports/reports; read by admin + department_head; web `/admin/audit` and `/head/audit` show plain sentences.
 
